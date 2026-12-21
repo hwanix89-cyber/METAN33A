@@ -31,7 +31,7 @@ Modified apartment geometry. -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#fffdf9">
-<title>户型装修设计</title>
+<title>매탄 33A 인테리어 스튜디오</title>
 <style>
 :root{
   --bg:#f3efe7; --paper:#f7f4ee; --panel:#fffdf9; --line:#e3dccf; --ink:#2b2824; --muted:#8a8174;
@@ -261,7 +261,7 @@ body.clean #mobileTop,body.clean #mobileBottom{display:none} body.clean .app{gri
 </head>
 <body>
 <div class="app">
-<div id="mobileTop"><strong>METAN 33A · V1.1</strong><button id="mobileView">2D / 3D</button><button id="mobileClean" aria-label="전체 화면">⛶</button><button id="mobileSettings" aria-label="설정">☰</button></div>
+<div id="mobileTop"><strong>매탄 33A · V1.2</strong><button id="mobileView">2D / 3D</button><button id="mobileClean" aria-label="전체 화면">⛶</button><button id="mobileSettings" aria-label="설정">☰</button></div>
 <div id="mobileBottom"><button id="mobileBuild">시공</button><button id="mobileEdit">배치 편집</button></div>
 <div id="workSheet" hidden></div><button id="exitClean">전체 화면 종료</button>
   <header>
@@ -387,12 +387,13 @@ body.clean #mobileTop,body.clean #mobileBottom{display:none} body.clean .app{gri
 /* ======================= 多语言（中文 / English，默认中文） ======================= */
 const LANG_KEY = 'huxing-lang';
 const LANGS = ['zh', 'zht', 'en'];             // 简体 / 繁體（台湾用字）/ English
-let LANG = (() => { try { const l = localStorage.getItem(LANG_KEY); return LANGS.includes(l) ? l : 'en'; } catch(e) { return 'en'; } })();
+let LANG = 'en';
 // 简 → 繁：先按词替换一字多义的字，再逐字查表（表由 OpenCC s2tw 按本页用到的字生成）
 const S2T_PHRASES = [['布置','佈置'],['布局','佈局'],['台面','檯面'],['复制','複製']];
 const S2T = new Map(('与與两兩个個为為书書于於仅僅从從价價会會传傳体體余餘侧側倾傾储儲儿兒关關内內写寫净淨准準击擊则則刚剛删刪制製办辦动動势勢区區单單占佔卧臥卫衛厅廳历歷压壓厨廚双雙发發变變叶葉后後吗嗎听聽启啟哑啞围圍图圖圆圓场場坐座块塊垫墊墙牆处處备備复復头頭妆妝婴嬰实實宽寬对對导導层層屉屜属屬岛島带帶干乾并並库庫应應开開当當径徑态態总總悬懸懒懶户戶护護拟擬择擇挂掛挡擋挤擠损損换換据據摆擺摇搖撑撐数數无無时時显顯暂暫机機杂雜杆桿条條来來松鬆构構柜櫃标標栈棧栏欄样樣梁樑棱稜椭橢横橫橱櫥气氣没沒注註浅淺测測浏瀏游遊滚滾满滿灯燈灵靈点點热熱状狀独獨环環现現电電画畫监監盖蓋盘盤砖磚确確离離积積称稱竖豎筑築签籤类類约約级級线線结結绕繞绘繪给給统統继繼绿綠缀綴编編缝縫缩縮网網联聯脚腳获獲虚虛装裝见見视視览覽触觸计計认認让讓议議记記设設识識译譯该該语語请請读讀调調负負败敗质質贴貼赶趕转轉轮輪软軟轴軸轻輕载載较較辅輔辑輯边邊过過这這进進远遠适適选選邻鄰里裡针針钢鋼钮鈕铰鉸铺鋪销銷锁鎖键鍵镜鏡长長门門闭閉闲閒间間阅閱阳陽阴陰阶階随隨隐隱静靜页頁顶頂项項顺順颜顏飘飄飞飛马馬鸟鳥齐齊龙龍').match(/../gu).map(p => [...p]));
 const s2t = s => S2T_PHRASES.reduce((a, [f, t]) => a.replaceAll(f, t), s).replace(/[\u3400-\u9fff]/g, c => S2T.get(c) || c);
-const tr = (zh, en) => LANG === 'en' ? en : LANG === 'zht' ? s2t(zh) : zh;
+const KOREAN = {"2D Plan": "2D 평면", "3D Scene": "3D 보기", "Orbit": "회전", "Walk": "실내 걷기", "Iso": "입체", "Top": "평면 시점", "Undo": "되돌리기", "Redo": "다시 실행", "Clear": "가구 비우기", "Full walls": "전체 벽", "Cut walls": "낮은 벽", "Furniture": "가구", "Labels": "공간 이름", "Night": "야간", "Sun": "일조", "File ▾": "파일", "Select": "선택", "Measure": "측정", "Demolish": "벽 철거", "Fit": "맞춤", "Dims": "치수", "Rooms": "공간", "Grid": "격자", "Bearing walls": "내력벽", "Wall snap": "벽 맞춤", "Export image": "이미지 저장", "Export plan JSON": "설계 저장", "Import plan": "설계 불러오기", "Reset to default": "초기화", "Rotate": "회전", "Duplicate": "복제", "Delete": "삭제", "Properties": "속성", "Done": "완료", "Floor / Properties": "바닥 / 속성", "Flooring": "바닥 재질", "Room": "공간", "Name": "이름", "Floor area": "면적", "Width": "폭", "Depth": "깊이", "Estimated cost": "예상 비용", "Rooms · click to fly there": "공간 이동", "Oak Flooring": "오크 마루", "Walnut Flooring": "월넛 마루", "Bedroom": "침실", "Living Room": "거실", "Bathroom": "욕실", "Dining & Kitchen": "주방·식당", "Appliances": "가전", "Study & Leisure": "서재·취미", "Fullscreen": "전체 화면", "Floor Plan Designer": "매탄 33A 인테리어 스튜디오", "Room Areas": "공간별 면적", "Flooring Estimate": "바닥재 예상 비용 (예시 단가)", "Flooring total": "바닥재 합계", "Net floor area": "순 바닥 면적", "Plan Stats": "설계 현황", "Furniture in room": "공간 내 가구", "800 Tile": "800mm 타일", "600 Tile": "600mm 타일", "Marble": "대리석", "300 Anti-slip Tile": "300mm 미끄럼 방지 타일", "Terrazzo": "테라조", "Wall-to-wall Carpet": "카펫", "Wardrobe": "장롱", "Small Wardrobe": "소형 장롱", "Double Bed": "더블 침대", "Single Bed": "싱글 침대", "Desk": "책상", "Chair": "의자", "Bookshelf": "책장", "3-Seat Sofa": "3인 소파", "Dining Table": "식탁", "Toilet": "변기", "Bathtub": "욕조", "Fridge": "냉장고", "Washer": "세탁기", "Color": "색상", "Rotation": "회전 각도", "Perimeter": "둘레", "None": "없음", "Library": "가구 목록", "Scale": "축척", "Exit walk": "실내 걷기 종료", "incl. 5% waste": "여유분 5% 포함"};
+const tr = (zh, en) => KOREAN[en] ?? en;
 // 内置的房间 / 材料 / 家具名称存的是中文；英文界面下显示译名，用户自己改过的名称原样显示
 const NAMES_EN = {
   '主卧室':'Master Bedroom', '主卫浴':'Master Bath', '小孩房':"Kids' Room", '客卫浴':'Guest Bath', '洗衣阳台':'Laundry Balcony',
@@ -414,10 +415,10 @@ const NAMES_EN = {
   '蒸烤箱高柜':'Oven Tower', '烘干机':'Dryer', '空气净化器':'Air Purifier', '长书桌':'Long Desk', '办公椅':'Office Chair',
   '大书架':'Large Bookshelf', '立式钢琴':'Upright Piano', '跑步机':'Treadmill', '阅读椅':'Reading Chair', '茶桌':'Tea Table', '休闲椅':'Lounge Chair',
 };
-const nm = s => LANG === 'en' ? (NAMES_EN[s] ?? s) : LANG === 'zht' ? s2t(s) : s;
+const nm = s => KOREAN[NAMES_EN[s] ?? s] ?? NAMES_EN[s] ?? s;
 // 静态文案：元素上写 data-en / data-en-title，中文原文首次切换时存进 dataset
 function applyStaticLang(){
-  document.documentElement.lang = {zh:'zh-CN', zht:'zh-TW', en:'en'}[LANG];
+  document.documentElement.lang = 'ko';
   document.title = tr('户型装修设计', 'Floor Plan Designer');
   document.querySelectorAll('[data-en]').forEach(el => { el.dataset.zh ??= el.textContent; el.textContent = tr(el.dataset.zh, el.dataset.en); });
   document.querySelectorAll('[data-en-title]').forEach(el => { el.dataset.zhTitle ??= el.title; el.title = tr(el.dataset.zhTitle, el.dataset.enTitle); });
@@ -443,14 +444,14 @@ const SLIDES = [{"rect": [2260, 3016, 3999, 3077], "v": false}];
 const R = (x0,y0,x1,y1) => [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 const ROOMS = [{"id": "r0", "name": "전실", "poly": [[2260, 0], [3999, 0], [3999, 3047], [2260, 3047]], "mat": "antislip", "at": [3129, 1523]}, {"id": "r1", "name": "현관", "poly": [[2014, 3047], [3999, 3047], [3999, 5393], [2014, 5393]], "mat": "antislip", "at": [3006, 4220]}, {"id": "r2", "name": "후면 발코니", "poly": [[3999, 0], [7738, 0], [7738, 2041], [3999, 2041]], "mat": "antislip", "at": [5868, 1020]}, {"id": "r3", "name": "후면 발코니", "poly": [[7738, 990], [12360, 990], [12360, 2041], [7738, 2041]], "mat": "antislip", "at": [10049, 1515]}, {"id": "r4", "name": "주방·식당", "poly": [[3999, 2041], [7593, 2041], [7593, 6916], [3999, 6916]], "mat": "wood", "at": [5796, 4478]}, {"id": "r5", "name": "복도", "poly": [[2478, 5393], [3999, 5393], [3999, 6916], [2478, 6916]], "mat": "wood", "at": [3238, 6154]}, {"id": "r6", "name": "복도", "poly": [[7593, 5149], [9592, 5149], [9592, 6688], [7593, 6688]], "mat": "wood", "at": [8592, 5918]}, {"id": "r7", "name": "침실", "poly": [[7593, 2041], [10462, 2041], [10462, 5149], [7593, 5149]], "mat": "wood", "at": [9027, 3595]}, {"id": "r8", "name": "안방 욕실", "poly": [[10462, 2041], [12360, 2041], [12360, 4723], [10462, 4723]], "mat": "antislip", "at": [11411, 3382]}, {"id": "r9", "name": "복도", "poly": [[9592, 5149], [10462, 5149], [10462, 6688], [9592, 6688]], "mat": "wood", "at": [10027, 5918]}, {"id": "r10", "name": "드레스룸", "poly": [[10462, 4723], [12360, 4723], [12360, 6688], [10462, 6688]], "mat": "wood", "at": [11411, 5705]}, {"id": "r11", "name": "공용 욕실", "poly": [[0, 5165], [2405, 5165], [2405, 6916], [0, 6916]], "mat": "antislip", "at": [1202, 6040]}, {"id": "r12", "name": "확장 침실", "poly": [[0, 6916], [3492, 6916], [3492, 11426], [0, 11426]], "mat": "wood", "at": [1746, 9171]}, {"id": "r13", "name": "확장 거실", "poly": [[3492, 6916], [8114, 6916], [8114, 12340], [3492, 12340]], "mat": "wood", "at": [5803, 9628]}, {"id": "r14", "name": "안방", "poly": [[8114, 6688], [12360, 6688], [12360, 10329], [8114, 10329]], "mat": "wood", "at": [10237, 8508]}, {"id": "r15", "name": "발코니", "poly": [[8114, 10329], [12360, 10329], [12360, 12340], [8114, 12340]], "mat": "antislip", "at": [10237, 11334]}];
 const MATS = {
-  wood:    {name:'橡木地板', price:320, sw:'#d8b88a'},
-  walnut:  {name:'胡桃木地板', price:380, sw:'#9b7250'},
-  tile800: {name:'800 地砖', price:220, sw:'#ebe6dc'},
-  tile600: {name:'600 地砖', price:160, sw:'#dfe3e1'},
-  marble:  {name:'大理石', price:650, sw:'#f1eee8'},
-  antislip:{name:'300 防滑砖', price:140, sw:'#d3d8d4'},
-  terrazzo:{name:'水磨石', price:280, sw:'#e6dfd3'},
-  carpet:  {name:'满铺地毯', price:200, sw:'#c9c3d3'},
+  wood:    {name:'橡木地板', price:55000, sw:'#d8b88a'},
+  walnut:  {name:'胡桃木地板', price:70000, sw:'#9b7250'},
+  tile800: {name:'800 地砖', price:45000, sw:'#ebe6dc'},
+  tile600: {name:'600 地砖', price:35000, sw:'#dfe3e1'},
+  marble:  {name:'大理石', price:150000, sw:'#f1eee8'},
+  antislip:{name:'300 防滑砖', price:30000, sw:'#d3d8d4'},
+  terrazzo:{name:'水磨石', price:60000, sw:'#e6dfd3'},
+  carpet:  {name:'满铺地毯', price:40000, sw:'#c9c3d3'},
 };
 // 家具库：[类型, 名称, 宽, 深, 颜色]
 const LIB = [
@@ -872,7 +873,7 @@ function overviewPanel(){
   ROOMS.forEach(r => { const m = state.rooms[r.id].mat; byMat[m] = (byMat[m]||0) + area(r.poly); });
   let cost = 0;
   const matRows = Object.entries(byMat).map(([m,a]) => { const c = a*MATS[m].price*1.05; cost += c;
-    return `<tr><td><span class="sw" style="background:${MATS[m].sw}"></span>${nm(MATS[m].name)}</td><td class="r">${fmt(a,1)} m²</td><td class="r">¥${Math.round(c).toLocaleString()}</td></tr>`; }).join('');
+    return `<tr><td><span class="sw" style="background:${MATS[m].sw}"></span>${nm(MATS[m].name)}</td><td class="r">${fmt(a,1)} m²</td><td class="r">₩${Math.round(c).toLocaleString('ko-KR')}</td></tr>`; }).join('');
   const dem = state.demolished.map(id => WALLS[+id.slice(1)]);
   const demLen = dem.reduce((a,w) => a + Math.max(w[2]-w[0], w[3]-w[1]), 0) / 1000;
   return `
@@ -882,7 +883,7 @@ function overviewPanel(){
     <div class="muted" style="font-size:11px;margin-top:4px">${tr('* 飘窗不计入使用面积；面积按墙体内净尺寸计算','* Bay windows are excluded; areas use net inner wall dimensions')}</div></section>
   <section><h3>${tr('地面材料估算','Flooring Estimate')} <small>${tr('含 5% 损耗','incl. 5% waste')}</small></h3>
     <table>${matRows}</table>
-    <div class="total"><span>${tr('地面材料合计','Flooring total')}</span><b>¥${Math.round(cost).toLocaleString()}</b></div></section>
+    <div class="total"><span>${tr('地面材料合计','Flooring total')}</span><b>₩${Math.round(cost).toLocaleString('ko-KR')}</b></div></section>
   <section><h3>${tr('方案统计','Plan Stats')}</h3>
     <div class="stats"><div><small>${tr('家具数量','Furniture')}</small><span class="big">${state.furniture.length}</span></div>
       <div><small>${tr('拆除墙体','Walls removed')}</small><span class="big">${fmt(demLen,1)}</span> m</div></div>
@@ -974,7 +975,7 @@ function closeDrawers(){ if (narrow()) drawer(null); }
 
 function roomPanel(r){
   const st = state.rooms[r.id], a = area(r.poly), [x0,y0,x1,y1] = bbox(r.poly), inside = state.furniture.filter(f => f.cx>x0&&f.cx<x1&&f.cy>y0&&f.cy<y1);
-  const mats = Object.entries(MATS).map(([k,m]) => `<button class="mat ${k===st.mat?'on':''}" data-mat="${k}"><i style="background:${m.sw}"></i><span>${nm(m.name)}<small>¥${m.price}/m²</small></span></button>`).join('');
+  const mats = Object.entries(MATS).map(([k,m]) => `<button class="mat ${k===st.mat?'on':''}" data-mat="${k}"><i style="background:${m.sw}"></i><span>${nm(m.name)}<small>₩${m.price.toLocaleString('ko-KR')}/m²</small></span></button>`).join('');
   return `<section><h3>${tr('房间','Room')}</h3>
     <div class="form"><label class="full">${tr('名称','Name')}<input id="rName" value="${esc(nm(st.name))}"></label></div>
     <div class="stats" style="margin-top:10px">
@@ -984,7 +985,7 @@ function roomPanel(r){
       <div><small>${tr('进深','Depth')}</small><span class="big">${y1-y0}</span> mm</div></div>
     <div class="muted">${tr(`墙面面积（层高 2.8m，未扣门窗）约 ${fmt(perim(r.poly)*2.8,1)} m²`, `Wall area (2.8m ceiling, openings not deducted) ≈ ${fmt(perim(r.poly)*2.8,1)} m²`)}</div></section>
   <section><h3>${tr('地面材料','Flooring')}</h3><div class="mats">${mats}</div>
-    <div class="total"><span>${tr('材料估价','Estimated cost')}</span><b>¥${Math.round(a*MATS[st.mat].price*1.05).toLocaleString()}</b></div></section>
+    <div class="total"><span>${tr('材料估价','Estimated cost')}</span><b>₩${Math.round(a*MATS[st.mat].price*1.05).toLocaleString('ko-KR')}</b></div></section>
   <section><h3>${tr('房间内家具','Furniture in room')} <small>${tr(`${inside.length} 件`, `${inside.length} items`)}</small></h3>
     <table>${inside.map(f => `<tr class="click" data-fid="${f.id}"><td>${esc(nm(f.name))}</td><td class="r muted">${f.w}×${f.d}</td></tr>`).join('') || `<tr><td class="muted">${tr('暂无','None')}</td></tr>`}</table>
     <div class="actions"><button class="btn" id="back">${tr('← 返回总览','← Back to overview')}</button></div></section>`;
