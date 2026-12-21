@@ -237,6 +237,20 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
   .lib-grid{grid-template-columns:1fr 1fr 1fr}
   .brand span,footer .only2d{display:none!important}
 }
+
+/* METAN mobile workspace */
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:52px minmax(0,1fr) 64px;}
+.app.hide-lib,.app.hide-panel,.app.hide-lib.hide-panel{grid-template-columns:minmax(0,1fr)}
+header{display:none;position:absolute;top:52px;left:8px;right:8px;max-height:65dvh;overflow:auto;z-index:15;border-radius:14px;box-shadow:0 8px 32px #0003;padding:10px;gap:6px}
+body.settings-open header{display:flex} header .brand,header #langSel,header #paneBtns{display:none!important}
+#mobileTop,#mobileBottom{display:flex;align-items:center;gap:8px;background:#fffdf9;padding:6px 10px;grid-column:1;z-index:16}
+#mobileTop{grid-row:1;border-bottom:1px solid #ddd} #mobileBottom{grid-row:3;border-top:1px solid #ddd}
+#mobileTop strong{font-size:15px;flex:1;letter-spacing:.7px} #mobileTop button,#mobileBottom button,#workSheet button{border:1px solid #ded8ce;border-radius:9px;background:white;min-height:38px;padding:7px 10px;cursor:pointer}
+#mobileBottom button{flex:1;font-weight:700;min-height:46px} #mobileBottom button:first-child{background:#8b6e50;color:white} #mobileBottom button:last-child{background:#343b40;color:white}
+main,aside.lib,aside.right{grid-row:2;grid-column:1} aside.lib,aside.right{position:relative;z-index:6;width:min(340px,86vw);transition:transform .2s;overflow:auto} aside.lib{justify-self:start;transform:translateX(-110%)} aside.right{justify-self:end;transform:translateX(110%)} aside.open{transform:none;box-shadow:0 0 25px #0003}
+footer,#hint3d,.scalebar{display:none!important} #fab{bottom:8px;flex-wrap:wrap;justify-content:center;width:max-content} #fab .btn{padding:6px 8px;min-height:34px} #fab .name{max-width:6em}
+#workSheet{position:absolute;bottom:70px;left:8px;right:8px;z-index:17;background:#fffdf9;border:1px solid #ddd;border-radius:14px;padding:12px;box-shadow:0 8px 30px #0003;display:flex;gap:8px;flex-wrap:wrap} #workSheet[hidden]{display:none} #workSheet b{width:100%;font-size:14px} #workSheet button{flex:1} #workSheet small{width:100%;color:#777}
+body.clean #mobileTop,body.clean #mobileBottom{display:none} body.clean .app{grid-template-rows:0 minmax(0,1fr) 0} #exitClean{display:none;position:fixed;right:12px;top:12px;z-index:30;border:0;border-radius:8px;padding:10px;background:white} body.clean #exitClean{display:block}
 </style>
 <script type="importmap">
 {"imports":{
@@ -247,6 +261,9 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
 </head>
 <body>
 <div class="app">
+<div id="mobileTop"><strong>METAN 33A</strong><button id="mobileView">2D / 3D</button><button id="mobileClean" aria-label="전체 화면">⛶</button><button id="mobileSettings" aria-label="설정">☰</button></div>
+<div id="mobileBottom"><button id="mobileBuild">시공</button><button id="mobileEdit">배치 편집</button></div>
+<div id="workSheet" hidden></div><button id="exitClean">전체 화면 종료</button>
   <header>
     <div class="grp" id="paneBtns">
       <button class="btn chip" id="tgLib" data-en="◧ Library">◧ 家具库</button>
@@ -297,7 +314,7 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
     </div>
     <div class="grp only3d" id="toggles3d">
       <button class="btn chip on" data-t="furn" data-en="Furniture">家具</button>
-      <button class="btn chip on" data-t="labels" data-en="Labels">房间名</button>
+      <button class="btn chip" data-t="labels" data-en="Labels">房间名</button>
       <button class="btn chip" data-t="night" data-en="Night">夜景</button>
     </div>
     <div class="grp only3d"><label class="range"><span data-en="Sun">日照</span> <input type="range" id="sun" min="7" max="18" step=".25" value="10" style="width:84px"><span id="sunT">10:00</span></label></div>
@@ -493,7 +510,7 @@ function fixState(s){
 const PX_MM = 25.4 / 96;                       // 1 CSS px = 0.2646 mm
 const COARSE = matchMedia('(pointer:coarse)').matches;   // iPad / 手机等触屏为主的设备
 const TAP = COARSE ? 9 : 4;                    // 手指按下后移动超过该像素才算拖动
-const narrow = () => matchMedia('(max-width:1100px)').matches;
+const narrow = () => true;
 const BOUNDS = {x:-1200, y:-1200, w:14760, h:14740};
 const $ = s => document.querySelector(s);
 const svg = $('#plan');
@@ -1439,6 +1456,21 @@ applyStaticLang(); syncFullscreen();
 buildDefs(); buildLib(); renderOpenings(); renderDims();
 $('#tip').textContent = TIPS()['2d'];
 fitView(); renderAll();
+
+const sheet = $('#workSheet');
+const hideSheet = () => {sheet.hidden=true;};
+const closeSettings = () => document.body.classList.remove('settings-open');
+function sheetOpen(mode){closeSettings();closeDrawers();sheet.hidden=false;sheet.innerHTML=mode==='build'?'<b>시공</b><button data-go="floor">바닥 재질</button><button data-go="furniture">가구 추가</button><small>확장 구조는 기존 상태로 유지됩니다.</small>':'<b>배치 편집</b><button data-go="edit">가구 선택·이동</button><button data-go="properties">속성</button><button data-go="undo">되돌리기</button><button data-go="redo">다시 실행</button>';}
+sheet.onclick=e=>{const a=e.target.dataset.go;if(!a)return;hideSheet();if(a==='floor'){toast('변경할 공간의 바닥을 선택한 후 속성을 열어주세요.');if(ui.sel?.kind==='room')drawer('panel',true);}if(a==='furniture')drawer('lib',true);if(a==='edit'){setTool('select');toast('가구를 선택해 이동·회전·삭제하세요.');}if(a==='properties')drawer('panel',true);if(a==='undo')undo();if(a==='redo')redo();};
+$('#mobileBuild').onclick=()=>sheet.hidden?sheetOpen('build'):hideSheet();$('#mobileEdit').onclick=()=>sheet.hidden?sheetOpen('edit'):hideSheet();
+$('#mobileSettings').onclick=()=>{hideSheet();closeDrawers();document.body.classList.toggle('settings-open');};
+$('#mobileView').onclick=()=>{hideSheet();closeSettings();closeDrawers();setView(viewMode==='3d'?'2d':'3d');};
+$('#mobileClean').onclick=()=>{hideSheet();closeSettings();closeDrawers();document.body.classList.add('clean');};$('#exitClean').onclick=()=>document.body.classList.remove('clean');
+$('#stage').addEventListener('pointerdown',()=>{hideSheet();closeSettings();});
+const ko={'2D Plan':'2D 평면','3D Scene':'3D 보기','Orbit':'회전','Walk':'실내 걷기','Iso':'입체','Top':'평면 시점','Undo':'되돌리기','Redo':'다시 실행','Clear':'가구 비우기','Full walls':'전체 벽','Cut walls':'낮은 벽','Furniture':'가구','Labels':'공간 이름','Night':'야간','Sun':'일조','File ▾':'파일','Select':'선택','Measure':'측정','Demolish':'벽 철거','Fit':'맞춤','Dims':'치수','Rooms':'공간','Grid':'격자','Bearing walls':'내력벽','Wall snap':'벽 맞춤','Export image':'이미지 저장','Export plan JSON':'설계 저장','Import plan':'설계 불러오기','Reset to default':'초기화','Rotate':'회전','Duplicate':'복제','Delete':'삭제','Properties':'속성','Done':'완료','Floor / Properties':'바닥 / 속성','Flooring':'바닥 재질','Room':'공간','Name':'이름','Floor area':'면적','Width':'폭','Depth':'깊이','Estimated cost':'예상 비용','Rooms · click to fly there':'공간 이동','Oak Flooring':'오크 마루','Walnut Flooring':'월넛 마루','Bedroom':'침실','Living Room':'거실','Bathroom':'욕실','Dining & Kitchen':'주방·식당','Appliances':'가전','Study & Leisure':'서재·취미','Fullscreen':'전체 화면'};
+function translateUI(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(ko[t])n.nodeValue=n.nodeValue.replace(t,ko[t]);}}
+for(const el of [document.querySelector('header'),$('#lib'),$('#lib3d'),$('#panel'),$('#fab')]){translateUI(el);new MutationObserver(()=>translateUI(el)).observe(el,{childList:true,subtree:true});}
+
 </script>
 <script type="module">
 /* ============================================================
@@ -1458,7 +1490,7 @@ const stage = $('#stage'), host = $('#view3d');
 const OX = 6180, OY = 6170, H = 2.3, FOV = 45;       // 户型中心放在世界原点，层高 2.8 m
 const wx = x => (x - OX) / 1000, wz = y => (y - OY) / 1000, M = v => v / 1000;
 const SW = () => stage.clientWidth, SH = () => stage.clientHeight;
-const opt = {cut:2.3, furn:true, labels:true, night:false, hour:10, mode:'orbit'};
+const opt = {cut:2.3, furn:true, labels:false, night:false, hour:10, mode:'orbit'};
 
 let inited = false, active = false, raf = 0, anim = null, fly = null;
 let renderer, labelRenderer, scene, camera, orbit, walkCtl, hemi, sun, ground, glassMat, wallMat, capMat, frameMat;
@@ -2603,6 +2635,7 @@ function shot(){ const a = document.createElement('a'); a.download = tr('户型�
 function relang(){ syncWalkTexts(); if (inited) buildLabels(); }
 
 window.View3D = {enter, exit, relang, sync:() => sync(), shot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk'};
+setView("3d");
 </script>
 </body>
 </html>
