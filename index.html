@@ -488,11 +488,24 @@ let _n = 1;
 const uid = () => 'f' + Date.now().toString(36) + (_n++);
 const F = (type,name,cx,cy,w,d,rot=0,color) => ({id:uid(),type,name,cx,cy,w,d,rot,color:color||typeColor(type)});
 
+const baseRooms=JSON.parse(JSON.stringify(ROOMS));
+const baseWallCount=WALLS.length;
+const extSpecs=[{id:'r12',bid:'b12',name:'작은방',y:9700},{id:'r13',bid:'b13',name:'거실',y:10329}];
+function syncExpansion(){
+ ROOMS.splice(0,ROOMS.length,...JSON.parse(JSON.stringify(baseRooms))); WALLS.length=baseWallCount; WINS.length=0;
+ for(const e of extSpecs){if(state.expansion?.[e.id]!==false)continue;
+ const r=ROOMS.find(r=>r.id===e.id), [x0,y0,x1,y1]=bbox(r.poly);
+ r.poly=[[x0,y0],[x1,y0],[x1,e.y],[x0,e.y]];r.at=[(x0+x1)/2,(y0+e.y)/2];
+ ROOMS.push({id:e.bid,name:e.name+' 발코니',poly:[[x0,e.y],[x1,e.y],[x1,y1],[x0,y1]],at:[(x0+x1)/2,(e.y+y1)/2],mat:'antislip'});
+ state.rooms[e.bid] ||= {name:e.name+' 발코니',mat:'antislip'};
+ WINS.push([x0+65,e.y-65,x1-65,e.y+65]);
+ }
+}
 function defaultFurniture(){ return [];}
 
 function defaultState(){
-  const rooms = {}; ROOMS.forEach(r => rooms[r.id] = {name:r.name, mat:r.mat});
-  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
+  const rooms = {}; baseRooms.forEach(r => rooms[r.id] = {name:r.name, mat:r.mat});
+  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[], expansion:{r12:true,r13:true}};
 }
 
 const STORE = 'matan33a-v08';
@@ -813,6 +826,7 @@ function renderSel(){
 }
 
 function renderAll(){
+  syncExpansion(); if(ui.sel?.kind==='room'&&!ROOMS.some(r=>r.id===ui.sel.id))ui.sel=null; renderOpenings();
   renderGrid(); renderRooms(); renderFurn(); renderWalls(); renderLabels(); renderMeasure(); renderSel(); renderPanel(); updateHeader();
   window.View3D?.sync();
 }
@@ -1029,7 +1043,8 @@ function pushOut(f){
     if (!moved) return;
   }
 }
-function addItem(it, x, y){
+function addItem(it, x, y){ startPlacement(it,x,y); }
+function oldAddItem(it, x, y){
   const [type,name,w,d,color] = it, f = F(type,name,Math.round(x/10)*10,Math.round(y/10)*10,w,d,0,color);
   pushOut(f);
   ui.sel = {kind:'furn', id:f.id};
@@ -1460,8 +1475,25 @@ fitView(); renderAll();
 const sheet = $('#workSheet');
 const hideSheet = () => {sheet.hidden=true;};
 const closeSettings = () => document.body.classList.remove('settings-open');
-function sheetOpen(mode){closeSettings();closeDrawers();sheet.hidden=false;sheet.innerHTML=mode==='build'?'<b>시공</b><button data-go="floor">바닥 재질</button><button data-go="furniture">가구 추가</button><small>확장 구조는 기존 상태로 유지됩니다.</small>':'<b>배치 편집</b><button data-go="edit">가구 선택·이동</button><button data-go="properties">속성</button><button data-go="undo">되돌리기</button><button data-go="redo">다시 실행</button>';}
-sheet.onclick=e=>{const a=e.target.dataset.go;if(!a)return;hideSheet();if(a==='floor'){toast('변경할 공간의 바닥을 선택한 후 속성을 열어주세요.');if(ui.sel?.kind==='room')drawer('panel',true);}if(a==='furniture')drawer('lib',true);if(a==='edit'){setTool('select');toast('가구를 선택해 이동·회전·삭제하세요.');}if(a==='properties')drawer('panel',true);if(a==='undo')undo();if(a==='redo')redo();};
+function sheetOpen(mode){closeSettings();closeDrawers();sheet.hidden=false;
+const btn=(a,t)=>`<button data-go="${a}">${t}</button>`;
+sheet.innerHTML=mode==='build'?'<b>시공</b>'+extSpecs.map(e=>btn(e.id,e.name+' : '+(state.expansion?.[e.id]===false?'비확장':'확장')+' (전환)')).join('')+btn('floor','바닥 재질')+btn('furniture','가구 추가')+btn('reset','초기화'):'<b>배치 편집</b>'+btn('edit','가구 선택·이동')+btn('properties','속성')+btn('undo','되돌리기')+btn('redo','다시 실행')+btn('reset','초기화');}
+sheet.onclick=async e=>{const a=e.target.dataset.go;if(!a)return;hideSheet();
+if(extSpecs.some(x=>x.id===a)){ui.sel=null;mutate(()=>{state.expansion||={};state.expansion[a]=state.expansion[a]===false;state.rooms[a].name=(state.expansion[a]?'확장 ':'')+(a==='r12'?'침실':'거실');});sheetOpen('build');return;}
+if(a==='reset'){sheet.hidden=false;sheet.innerHTML='<b>초기화</b><button data-go="resetF">가구 초기화</button><button data-go="resetB">시공 초기화</button><button data-go="resetA">전체 초기화</button>';return;}
+if(['resetF','resetB','resetA'].includes(a)){if(!confirm('초기화할까요? 되돌리기가 가능합니다.'))return;cancelPlacement();ui.sel=null;mutate(()=>{if(a==='resetF')state.furniture=[];else if(a==='resetB'){const d=defaultState();state.rooms=d.rooms;state.expansion=d.expansion;state.demolished=[];}else state=defaultState();});return;}
+if(a==='floor'){await setView('2d');toast('공간을 선택한 후 속성을 열어주세요.');if(ui.sel?.kind==='room')drawer('panel',true);}if(a==='furniture')drawer('lib',true);if(a==='edit'){await setView('2d');setTool('select');toast('가구를 선택해 이동·회전·삭제하세요.');}if(a==='properties')drawer('panel',true);if(a==='undo')undo();if(a==='redo')redo();};
+let pending=null;
+const placeBar=document.createElement('div');placeBar.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;background:white;color:#222;padding:10px;border-radius:12px;box-shadow:0 2px 12px #0004;display:none;width:max-content;max-width:95vw';
+placeBar.innerHTML='<div id="placeStatus"></div><button data-p="rot">90° 회전</button> <button data-p="cancel">취소</button> <button data-p="ok">배치 확정</button>';document.body.append(placeBar);
+const pg=document.createElementNS('http://www.w3.org/2000/svg','g');pg.setAttribute('pointer-events','none');svg.append(pg);
+function validPlacement(f){const {hw,hh}=aabb(f),r=[f.cx-hw,f.cy-hh,f.cx+hw,f.cy+hh];const hit=b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1];return ROOMS.some(q=>{const b=bbox(q.poly);return r[0]>=b[0]&&r[1]>=b[1]&&r[2]<=b[2]&&r[3]<=b[3];})&&!snapRects().some(hit)&&!state.furniture.some(q=>{const a=aabb(q);return hit([q.cx-a.hw,q.cy-a.hh,q.cx+a.hw,q.cy+a.hh]);});}
+function drawPlacement(){if(!pending)return;const f=pending,ok=validPlacement(f);pg.innerHTML=`<g transform="translate(${f.cx} ${f.cy}) rotate(${f.rot})" opacity=".65">${furnSVG(f.type,f.w,f.d,f.color)}<rect x="${-f.w/2}" y="${-f.d/2}" width="${f.w}" height="${f.d}" fill="${ok?'#38b86b':'#e54b4b'}" fill-opacity=".35" stroke="${ok?'green':'red'}" stroke-width="45"/></g>`;$('#placeStatus').textContent=ok?'배치 가능 · 위치를 터치하세요':'배치 불가 · 위치를 변경하세요';placeBar.querySelector('[data-p=ok]').disabled=!ok;}
+async function startPlacement(it,x,y){closeDrawers();hideSheet();await setView('2d');const [t,n,w,d,c]=it;pending=F(t,n,x,y,w,d,0,c);placeBar.style.display='block';drawPlacement();}
+function cancelPlacement(){pending=null;pg.innerHTML='';placeBar.style.display='none';}
+svg.addEventListener('pointerdown',e=>{if(!pending)return;e.stopImmediatePropagation();const p=toMM(e);pending.cx=p.x;pending.cy=p.y;drawPlacement();},true);
+svg.addEventListener('pointermove',e=>{if(!pending||!e.buttons)return;e.stopImmediatePropagation();const p=toMM(e);pending.cx=p.x;pending.cy=p.y;drawPlacement();},true);
+placeBar.onclick=e=>{if(!pending)return;const a=e.target.dataset.p;if(a==='rot'){pending.rot=norm(pending.rot+90);drawPlacement();}if(a==='cancel')cancelPlacement();if(a==='ok'&&validPlacement(pending)){const f=pending;cancelPlacement();ui.sel={kind:'furn',id:f.id};mutate(()=>state.furniture.push(f));}};
 $('#mobileBuild').onclick=()=>sheet.hidden?sheetOpen('build'):hideSheet();$('#mobileEdit').onclick=()=>sheet.hidden?sheetOpen('edit'):hideSheet();
 $('#mobileSettings').onclick=()=>{hideSheet();closeDrawers();document.body.classList.toggle('settings-open');};
 $('#mobileView').onclick=()=>{hideSheet();closeSettings();closeDrawers();setView(viewMode==='3d'?'2d':'3d');};
@@ -2342,7 +2374,7 @@ function buildLabels(){
 // 只重建变化的部分
 function sync(force){
   if (!inited || (!active && !force)) return;
-  const a = JSON.stringify([state.rooms, state.demolished, opt.cut]), f = JSON.stringify(state.furniture), l = JSON.stringify([state.rooms, opt.cut]);
+  const a = JSON.stringify([state.rooms, state.demolished, state.expansion, opt.cut]), f = JSON.stringify(state.furniture), l = JSON.stringify([state.rooms, state.expansion, opt.cut]);
   if (force || a !== sigArch){ sigArch = a; buildArch(); }
   if (force || f !== sigFurn){ sigFurn = f; buildFurn(); }
   if (force || l !== sigLabels){ sigLabels = l; buildLabels(); }
